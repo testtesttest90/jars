@@ -1,0 +1,15 @@
+boto3==1.34.69
+chromadb==0.5.3
+sentence-transformers==3.0.1
+pypdf==4.2.0
+psycopg2-binary==2.9.9
+structlog==24.1.0
+great-expectations==0.18.12
+httpx==0.27.0
+rich==13.7.1
+python-dotenv==1.0.1
+pandas==2.2.2
+
+# dev
+pytest==8.2.2
+ruff==0.4.10
