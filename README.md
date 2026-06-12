@@ -16,17 +16,35 @@ over.
 
 ## The moving parts
 
-```
-                     you
-                      |
-        seed          |  ask
-          v           v
-  MinIO (raw/) --> Airflow DAG --> IngestPipeline
-                                     |-- chunks  --> PostgreSQL  (what happened, when, to which file)
-                                     '-- vectors --> ChromaDB    (what is semantically near what)
-                                                          |
-            FastAPI /query:  embed question --> top-k <---'
-                              build context --> Ollama on the host --> answer + cited sources
+```mermaid
+flowchart TB
+    you([you])
+
+    subgraph ingestion [ingestion path]
+        direction LR
+        minio[("MinIO<br>raw/ bucket")]
+        dag["Airflow DAG"]
+        pipe["IngestPipeline"]
+        minio --> dag --> pipe
+    end
+
+    pg[("PostgreSQL<br>runs and chunk lineage:<br>what happened, when, to which file")]
+    chroma[("ChromaDB<br>vectors:<br>what is semantically near what")]
+
+    pipe -->|chunk rows| pg
+    pipe -->|embeddings| chroma
+
+    subgraph querying [query path]
+        direction LR
+        api["FastAPI /query"]
+        ollama["Ollama<br>(on the host)"]
+        api -->|context prompt| ollama
+    end
+
+    you -->|make seed| minio
+    you -->|ask| api
+    api <-->|embed question, fetch top-k| chroma
+    ollama -->|answer with cited sources| you
 ```
 
 Eight containers: `postgres`, `minio`, `minio-init` (one-shot), `chromadb`,
